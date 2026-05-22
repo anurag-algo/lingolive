@@ -7,6 +7,13 @@ const PORT = process.env.PORT || 3000;
 
 const app = express();
 
+import cors from "cors";
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true, //allow sending cookies from frontend to backend
+  }),
+);
 import authRoutes from "./routes/auth.route.js";
 import userRoutes from "./routes/user.route.js";
 import chatRoutes from "./routes/chat.route.js";
