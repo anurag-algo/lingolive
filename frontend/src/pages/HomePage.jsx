@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   getOutgoingFriendReqs,
   getRecommendedUsers,
@@ -9,12 +9,15 @@ import {
 import { Link } from "react-router";
 import {
   CheckCircleIcon,
+  FilterIcon,
   MapPinIcon,
+  RefreshCcwIcon,
   UserPlusIcon,
   UsersIcon,
 } from "lucide-react";
 
 import { capitialize } from "../lib/utils";
+import { LANGUAGES } from "../contants/index.js";
 
 import FriendCard, { getLanguageFlag } from "../components/FriendCard";
 import NoFriendsFound from "../components/NoFriendsFound";
@@ -22,6 +25,11 @@ import NoFriendsFound from "../components/NoFriendsFound";
 const HomePage = () => {
   const queryClient = useQueryClient();
   const [outgoingRequestsIds, setOutgoingRequestsIds] = useState(new Set());
+  const [filters, setFilters] = useState({
+    nativeLanguage: "",
+    learningLanguage: "",
+    location: "",
+  });
 
   const { data: friends = [], isLoading: loadingFriends } = useQuery({
     queryKey: ["friends"],
@@ -43,6 +51,29 @@ const HomePage = () => {
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ["outgoingFriendReqs"] }),
   });
+
+  const filteredUsers = useMemo(() => {
+    return recommendedUsers.filter((user) => {
+      const nativeMatches = filters.nativeLanguage
+        ? user.nativeLanguage === filters.nativeLanguage
+        : true;
+      const learningMatches = filters.learningLanguage
+        ? user.learningLanguage === filters.learningLanguage
+        : true;
+      const locationMatches = filters.location
+        ? user.location.toLowerCase().includes(filters.location.toLowerCase())
+        : true;
+      return nativeMatches && learningMatches && locationMatches;
+    });
+  }, [recommendedUsers, filters]);
+
+  const handleFilterChange = (field, value) => {
+    setFilters((current) => ({ ...current, [field]: value }));
+  };
+
+  const clearFilters = () => {
+    setFilters({ nativeLanguage: "", learningLanguage: "", location: "" });
+  };
 
   useEffect(() => {
     const outgoingIds = new Set();
@@ -93,6 +124,80 @@ const HomePage = () => {
                   profile
                 </p>
               </div>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="btn btn-outline btn-sm gap-2"
+              >
+                <RefreshCcwIcon className="size-4" />
+                Clear Filters
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3 items-end">
+              <div className="form-control w-full">
+                <label className="label">
+                  <span className="label-text">Native Language</span>
+                </label>
+                <select
+                  value={filters.nativeLanguage}
+                  onChange={(e) =>
+                    handleFilterChange("nativeLanguage", e.target.value)
+                  }
+                  className="select select-bordered w-full"
+                >
+                  <option value="">All native languages</option>
+                  {LANGUAGES.map((language) => (
+                    <option
+                      key={`native-filter-${language}`}
+                      value={language.toLowerCase()}
+                    >
+                      {language}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-control w-full">
+                <label className="label">
+                  <span className="label-text">Learning Language</span>
+                </label>
+                <select
+                  value={filters.learningLanguage}
+                  onChange={(e) =>
+                    handleFilterChange("learningLanguage", e.target.value)
+                  }
+                  className="select select-bordered w-full"
+                >
+                  <option value="">All learning languages</option>
+                  {LANGUAGES.map((language) => (
+                    <option
+                      key={`learning-filter-${language}`}
+                      value={language.toLowerCase()}
+                    >
+                      {language}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-control w-full">
+                <label className="label">
+                  <span className="label-text">Location</span>
+                </label>
+                <div className="relative">
+                  <MapPinIcon className="absolute top-1/2 -translate-y-1/2 left-3 size-5 text-base-content opacity-70" />
+                  <input
+                    type="text"
+                    value={filters.location}
+                    onChange={(e) =>
+                      handleFilterChange("location", e.target.value)
+                    }
+                    className="input input-bordered w-full pl-10"
+                    placeholder="Search by city or country"
+                  />
+                </div>
+              </div>
             </div>
           </div>
 
@@ -100,18 +205,18 @@ const HomePage = () => {
             <div className="flex justify-center py-12">
               <span className="loading loading-spinner loading-lg" />
             </div>
-          ) : recommendedUsers.length === 0 ? (
+          ) : filteredUsers.length === 0 ? (
             <div className="card bg-base-200 p-6 text-center">
               <h3 className="font-semibold text-lg mb-2">
-                No recommendations available
+                No matching learners found
               </h3>
               <p className="text-base-content opacity-70">
-                Check back later for new language partners!
+                Try adjusting the filters to find more language partners.
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {recommendedUsers.map((user) => {
+              {filteredUsers.map((user) => {
                 const hasRequestBeenSent = outgoingRequestsIds.has(user._id);
 
                 return (

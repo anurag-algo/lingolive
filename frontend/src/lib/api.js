@@ -49,6 +49,11 @@ export async function sendFriendRequest(userId) {
   return response.data;
 }
 
+export async function updateUserProfile(profileData) {
+  const response = await axiosInstance.put("/users/profile", profileData);
+  return response.data;
+}
+
 export async function getFriendRequests() {
   const response = await axiosInstance.get("/users/friend-requests");
   return response.data;
