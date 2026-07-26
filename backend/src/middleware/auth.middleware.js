@@ -1,9 +1,7 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
-import dotenv from "dotenv";
-dotenv.config();
+
 export const protectRoute = async (req, res, next) => {
-  console.log(process.env.JWT_SECRET_KEY);
   try {
     const token = req.cookies.jwt;
 
