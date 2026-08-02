@@ -5,7 +5,14 @@ import toast from "react-hot-toast";
 import { login } from "../lib/api";
 import { ZapIcon, MailIcon, LockIcon, EyeIcon, EyeOffIcon, ChromeIcon } from "lucide-react";
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5001";
+const getBackendUrl = () => {
+  if (import.meta.env.VITE_SOCKET_URL) return import.meta.env.VITE_SOCKET_URL;
+  if (import.meta.env.VITE_BACKEND_URL) return import.meta.env.VITE_BACKEND_URL;
+  if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "");
+  return import.meta.env.MODE === "development" ? "http://localhost:5001" : window.location.origin;
+};
+
+const BACKEND_URL = getBackendUrl();
 
 const LoginPage = () => {
   const queryClient = useQueryClient();

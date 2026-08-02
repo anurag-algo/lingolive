@@ -29,18 +29,39 @@ const httpServer = createServer(app);
 const PORT = process.env.PORT || 5001;
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:5173";
 
-// ─── Security ────────────────────────────────────────────────────────────────
+// ─── Express Reverse Proxy Trust (Required for Render & express-rate-limit) ─
+app.set("trust proxy", 1);
+
+// ─── Security & Dynamic CORS ──────────────────────────────────────────────────
 
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: "cross-origin" },
-    contentSecurityPolicy: false, // Configured per-env if needed
+    contentSecurityPolicy: false,
   })
 );
 
+const allowedOrigins = [
+  CLIENT_ORIGIN,
+  "http://localhost:5173",
+  "http://localhost:3000",
+  "http://127.0.0.1:5173",
+].filter(Boolean);
+
 app.use(
   cors({
-    origin: CLIENT_ORIGIN,
+    origin: (origin, callback) => {
+      // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        allowedOrigins.some((allowed) => allowed && origin.endsWith(".vercel.app"))
+      ) {
+        callback(null, true);
+      } else {
+        callback(new Error(`CORS policy: Origin ${origin} not allowed`));
+      }
+    },
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
     allowedHeaders: ["Content-Type", "Authorization"],
@@ -96,10 +117,10 @@ app.get("/api/health", async (req, res) => {
   });
 });
 
-// ─── Production Static Files ─────────────────────────────────────────────────
+// ─── Optional Monolith Static File Serving ────────────────────────────────────
 
-const __dirname = path.resolve();
-if (process.env.NODE_ENV === "production") {
+if (process.env.SERVE_STATIC_FRONTEND === "true" && process.env.NODE_ENV === "production") {
+  const __dirname = path.resolve();
   app.use(express.static(path.join(__dirname, "../frontend/dist")));
   app.get("*", (req, res) => {
     if (!req.path.startsWith("/api")) {

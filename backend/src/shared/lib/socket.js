@@ -14,10 +14,26 @@ let io = null;
  */
 export function initSocket(httpServer) {
   const clientOrigin = process.env.CLIENT_ORIGIN || "http://localhost:5173";
+  const allowedOrigins = [
+    clientOrigin,
+    "http://localhost:5173",
+    "http://localhost:3000",
+    "http://127.0.0.1:5173",
+  ].filter(Boolean);
 
   io = new Server(httpServer, {
     cors: {
-      origin: clientOrigin,
+      origin: (origin, callback) => {
+        if (
+          !origin ||
+          allowedOrigins.includes(origin) ||
+          allowedOrigins.some((allowed) => allowed && origin.endsWith(".vercel.app"))
+        ) {
+          callback(null, true);
+        } else {
+          callback(new Error(`Socket CORS policy: Origin ${origin} not allowed`));
+        }
+      },
       credentials: true,
       methods: ["GET", "POST"],
     },

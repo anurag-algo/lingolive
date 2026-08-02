@@ -1,22 +1,27 @@
 import { io } from "socket.io-client";
 
-const SOCKET_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5001";
+const getSocketUrl = () => {
+  if (import.meta.env.VITE_SOCKET_URL) {
+    return import.meta.env.VITE_SOCKET_URL;
+  }
+  if (import.meta.env.VITE_BACKEND_URL) {
+    return import.meta.env.VITE_BACKEND_URL;
+  }
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "");
+  }
+  return import.meta.env.MODE === "development" ? "http://localhost:5001" : window.location.origin;
+};
 
-/**
- * Single Socket.IO client instance for the entire frontend application.
- * autoConnect is false to prevent premature connections before authentication.
- * transports: ["polling", "websocket"] enables HTTP long-polling handshake
- * with seamless WebSocket upgrade, preventing "WebSocket closed before connection established" errors.
- */
-export const socket = io(SOCKET_URL, {
+export const socket = io(getSocketUrl(), {
   autoConnect: false,
   withCredentials: true,
   transports: ["polling", "websocket"],
   reconnection: true,
-  reconnectionAttempts: 5,
+  reconnectionAttempts: 10,
   reconnectionDelay: 1000,
   reconnectionDelayMax: 5000,
-  timeout: 10000,
+  timeout: 15000,
 });
 
 export default socket;
