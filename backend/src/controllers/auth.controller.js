@@ -29,13 +29,12 @@ function buildGoogleAuthUrl() {
 
 function getCookieOptions() {
   const isProduction = process.env.NODE_ENV === "production";
-  const isSecureOrigin = process.env.CLIENT_ORIGIN?.startsWith("https://");
 
   return {
-    maxAge: 7 * 24 * 60 * 60 * 1000,
     httpOnly: true,
-    sameSite: "lax",
-    secure: isProduction ? isSecureOrigin : false,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
   };
 }
 
@@ -236,7 +235,7 @@ export async function googleCallback(req, res) {
 }
 
 export function logout(req, res) {
-  res.clearCookie("jwt");
+  res.clearCookie("jwt", getCookieOptions());
   res.status(200).json({ success: true, message: "Logout successful" });
 }
 
