@@ -133,13 +133,18 @@ const startServer = async () => {
     });
 
     // Graceful shutdown
-    process.on("SIGTERM", () => {
-      logger.info("SIGTERM received, shutting down gracefully...");
-      httpServer.close(() => {
-        logger.info("HTTP server closed");
+    const handleShutdown = (signal) => {
+      logger.info(`${signal} received, shutting down gracefully...`);
+      httpServer.close(async () => {
+        const { disconnectRedis } = await import("./shared/lib/redis.js");
+        await disconnectRedis();
+        logger.info("HTTP server and Redis connection closed cleanly.");
         process.exit(0);
       });
-    });
+    };
+
+    process.on("SIGTERM", () => handleShutdown("SIGTERM"));
+    process.on("SIGINT", () => handleShutdown("SIGINT"));
   } catch (error) {
     logger.error("Failed to start server:", error);
     process.exit(1);
