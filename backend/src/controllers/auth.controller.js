@@ -1,6 +1,49 @@
 import { upsertStreamUser } from "../lib/stream.js";
 import User from "../models/User.js";
 import jwt from "jsonwebtoken";
+import { randomUUID } from "node:crypto";
+
+const GOOGLE_AUTH_BASE_URL = "https://accounts.google.com/o/oauth2/v2/auth";
+const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
+const GOOGLE_USERINFO_URL = "https://www.googleapis.com/oauth2/v3/userinfo";
+
+function getGoogleRedirectUri() {
+  return (
+    process.env.GOOGLE_REDIRECT_URI ||
+    "http://localhost:5001/api/auth/google/callback"
+  );
+}
+
+function buildGoogleAuthUrl() {
+  const params = new URLSearchParams({
+    client_id: process.env.GOOGLE_CLIENT_ID || "",
+    redirect_uri: getGoogleRedirectUri(),
+    response_type: "code",
+    scope: "openid email profile",
+    access_type: "offline",
+    prompt: "consent",
+  });
+
+  return `${GOOGLE_AUTH_BASE_URL}?${params.toString()}`;
+}
+
+function getCookieOptions() {
+  const isProduction = process.env.NODE_ENV === "production";
+  const isSecureOrigin = process.env.CLIENT_ORIGIN?.startsWith("https://");
+
+  return {
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    httpOnly: true,
+    sameSite: "lax",
+    secure: isProduction ? isSecureOrigin : false,
+  };
+}
+
+function generateRandomPassword() {
+  return typeof randomUUID === "function"
+    ? randomUUID()
+    : Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
 
 export async function signup(req, res) {
   const { email, password, fullName } = req.body;
@@ -58,12 +101,7 @@ export async function signup(req, res) {
       },
     );
 
-    res.cookie("jwt", token, {
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-      httpOnly: true, // prevent XSS attacks,
-      sameSite: "strict", // prevent CSRF attacks
-      secure: process.env.NODE_ENV === "production",
-    });
+    res.cookie("jwt", token, getCookieOptions());
 
     res.status(201).json({ success: true, user: newUser });
   } catch (error) {
@@ -92,17 +130,108 @@ export async function login(req, res) {
       expiresIn: "7d",
     });
 
-    res.cookie("jwt", token, {
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-      httpOnly: true, // prevent XSS attacks,
-      sameSite: "strict", // prevent CSRF attacks
-      secure: process.env.NODE_ENV === "production",
-    });
-
+    res.cookie("jwt", token, getCookieOptions());
     res.status(200).json({ success: true, user });
   } catch (error) {
     console.log("Error in login controller", error.message);
     res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+export function googleAuth(req, res) {
+  if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+    return res.status(500).json({
+      message: "Google OAuth is not configured. Please set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.",
+    });
+  }
+
+  const redirectUrl = buildGoogleAuthUrl();
+  res.redirect(redirectUrl);
+}
+
+export async function googleCallback(req, res) {
+  try {
+    const { code } = req.query;
+
+    if (!code) {
+      return res.status(400).json({
+        message: "Missing Google authorization code.",
+      });
+    }
+
+    const client_id = process.env.GOOGLE_CLIENT_ID;
+    const client_secret = process.env.GOOGLE_CLIENT_SECRET;
+    const redirect_uri = getGoogleRedirectUri();
+
+    const tokenResponse = await fetch(GOOGLE_TOKEN_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: new URLSearchParams({
+        code,
+        client_id,
+        client_secret,
+        redirect_uri,
+        grant_type: "authorization_code",
+      }),
+    });
+
+    const tokenData = await tokenResponse.json();
+
+    if (!tokenResponse.ok || !tokenData.access_token) {
+      console.error("Google token exchange failed", tokenData);
+      return res.status(500).json({
+        message: "Failed to exchange Google authorization code.",
+        details: tokenData,
+      });
+    }
+
+    const userInfoResponse = await fetch(GOOGLE_USERINFO_URL, {
+      headers: {
+        Authorization: `Bearer ${tokenData.access_token}`,
+      },
+    });
+
+    const profile = await userInfoResponse.json();
+
+    if (!userInfoResponse.ok || !profile.email) {
+      console.error("Google user info fetch failed", profile);
+      return res.status(500).json({
+        message: "Failed to fetch Google user profile.",
+        details: profile,
+      });
+    }
+
+    const email = profile.email;
+    const fullName = profile.name || profile.email;
+    const profilePic = profile.picture || "";
+
+    let user = await User.findOne({ email });
+
+    if (!user) {
+      user = await User.create({
+        email,
+        fullName,
+        password: generateRandomPassword(),
+        profilePic,
+      });
+    } else if (!user.profilePic && profilePic) {
+      user.profilePic = profilePic;
+      await user.save();
+    }
+
+    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET_KEY, {
+      expiresIn: "7d",
+    });
+
+    res.cookie("jwt", token, getCookieOptions());
+
+    const redirectTo = process.env.CLIENT_ORIGIN || "http://localhost:5173";
+    return res.redirect(redirectTo);
+  } catch (error) {
+    console.error("Error in Google callback controller", error);
+    return res.status(500).json({ message: "Internal Server Error" });
   }
 }
 

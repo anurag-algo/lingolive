@@ -4,11 +4,15 @@ import {
   logout,
   onboard,
   signup,
+  googleAuth,
+  googleCallback,
 } from "../controllers/auth.controller.js";
 import { protectRoute } from "../middleware/auth.middleware.js";
 
 const router = express.Router();
 
+router.get("/google", googleAuth);
+router.get("/google/callback", googleCallback);
 router.post("/signup", signup);
 router.post("/login", login);
 router.post("/logout", logout);

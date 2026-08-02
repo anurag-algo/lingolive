@@ -14,15 +14,23 @@ const friendRequestSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["pending", "accepted"],
+      enum: ["pending", "accepted", "rejected"],
       default: "pending",
+    },
+    // Optional — links to the random session where they met
+    sessionId: {
+      type: String,
+      default: null,
     },
   },
   {
     timestamps: true,
-  },
+  }
 );
 
-const FriendRequest = mongoose.model("FriendRequest", friendRequestSchema);
+// Prevent duplicate requests
+friendRequestSchema.index({ sender: 1, recipient: 1 }, { unique: true });
+friendRequestSchema.index({ recipient: 1, status: 1 });
 
+const FriendRequest = mongoose.model("FriendRequest", friendRequestSchema);
 export default FriendRequest;

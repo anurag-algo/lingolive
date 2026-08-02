@@ -1,13 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { getAuthUser } from "../lib/api";
 
-const useAuthUser = () => {
-  const authUser = useQuery({
+export default function useAuthUser() {
+  const { data, isLoading, error } = useQuery({
     queryKey: ["authUser"],
     queryFn: getAuthUser,
-    retry: false, // auth check
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    retry: false,
   });
 
-  return { isLoading: authUser.isLoading, authUser: authUser.data?.user };
-};
-export default useAuthUser;
+  return {
+    authUser: data?.user || null,
+    isLoading,
+    error,
+  };
+}

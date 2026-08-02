@@ -1,91 +1,113 @@
-import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import useAuthUser from "../hooks/useAuthUser";
-import { BellIcon, LogOutIcon, ShipWheelIcon } from "lucide-react";
-import ThemeSelector from "./ThemeSelector";
-import ConfirmDialog from "./ConfirmDialog";
-import useLogout from "../hooks/useLogout";
+import { BellIcon, MessageSquareIcon, ZapIcon, UsersIcon, HomeIcon, MicIcon } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { getUnreadNotificationCount } from "../lib/api";
+
+const MOBILE_NAV = [
+  { to: "/", icon: HomeIcon },
+  { to: "/quick-match", icon: ZapIcon },
+  { to: "/voice-rooms", icon: MicIcon },
+  { to: "/chat", icon: MessageSquareIcon },
+  { to: "/notifications", icon: BellIcon },
+];
 
 const Navbar = () => {
-  const [isLogoutOpen, setIsLogoutOpen] = useState(false);
   const { authUser } = useAuthUser();
   const location = useLocation();
-  const isChatPage = location.pathname?.startsWith("/chat");
 
-  // const queryClient = useQueryClient();
-  // const { mutate: logoutMutation } = useMutation({
-  //   mutationFn: logout,
-  //   onSuccess: () => queryClient.invalidateQueries({ queryKey: ["authUser"] }),
-  // });
-
-  const { logoutMutation } = useLogout();
-
-  const handleLogoutClick = () => setIsLogoutOpen(true);
-  const handleLogoutConfirm = () => {
-    setIsLogoutOpen(false);
-    logoutMutation();
-  };
-  const handleLogoutCancel = () => setIsLogoutOpen(false);
+  const { data: unreadCount = 0 } = useQuery({
+    queryKey: ["unreadNotifications"],
+    queryFn: getUnreadNotificationCount,
+    enabled: !!authUser,
+    refetchInterval: 30000, // Refresh every 30s
+  });
 
   return (
     <>
-      <nav className="bg-base-200 border-b border-base-300 sticky top-0 z-30 h-16 flex items-center">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-end w-full">
-            {/* LOGO - ONLY IN THE CHAT PAGE */}
-            {isChatPage && (
-              <div className="pl-5">
-                <Link to="/" className="flex items-center gap-2.5">
-                  <ShipWheelIcon className="size-9 text-primary" />
-                  <span className="text-3xl font-bold font-mono bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary  tracking-wider">
-                    Lingolive
-                  </span>
-                </Link>
-              </div>
-            )}
-
-            <div className="flex items-center gap-3 sm:gap-4 ml-auto">
-              <Link to={"/notifications"}>
-                <button className="btn btn-ghost btn-circle">
-                  <BellIcon className="h-6 w-6 text-base-content opacity-70" />
-                </button>
-              </Link>
-            </div>
-
-            {/* TODO */}
-            <ThemeSelector />
-
-            <div className="avatar">
-              <div className="w-9 rounded-full">
-                <img
-                  src={authUser?.profilePic}
-                  alt="User Avatar"
-                  rel="noreferrer"
-                />
-              </div>
-            </div>
-
-            {/* Logout button */}
-            <button
-              className="btn btn-ghost btn-circle"
-              onClick={handleLogoutClick}
-            >
-              <LogOutIcon className="h-6 w-6 text-base-content opacity-70" />
-            </button>
+      {/* Desktop top bar — only shows on small screens that have no sidebar */}
+      <header
+        className="lg:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3"
+        style={{
+          background: "rgba(11,13,23,0.9)",
+          backdropFilter: "blur(16px)",
+          borderBottom: "1px solid rgba(255,255,255,0.06)",
+        }}
+      >
+        <Link to="/" className="flex items-center gap-2">
+          <div
+            className="w-7 h-7 rounded-lg flex items-center justify-center"
+            style={{ background: "linear-gradient(135deg, #7c3aed, #0891b2)" }}
+          >
+            <ZapIcon size={14} className="text-white" />
           </div>
-        </div>
-      </nav>
+          <span
+            className="text-base font-bold"
+            style={{
+              fontFamily: "'Outfit', sans-serif",
+              background: "linear-gradient(135deg, #a78bfa, #67e8f9)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+            }}
+          >
+            LingoLive
+          </span>
+        </Link>
 
-      <ConfirmDialog
-        isOpen={isLogoutOpen}
-        title="Confirm Logout"
-        message="Are you sure you want to log out?"
-        confirmText="Log out"
-        cancelText="Cancel"
-        onConfirm={handleLogoutConfirm}
-        onCancel={handleLogoutCancel}
-      />
+        <div className="flex items-center gap-2">
+          <Link to="/notifications" className="relative p-2 rounded-xl" style={{ color: "rgba(240,244,255,0.6)" }}>
+            <BellIcon size={20} />
+            {unreadCount > 0 && (
+              <span
+                className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full text-xs font-bold flex items-center justify-center"
+                style={{ background: "#7c3aed", color: "white", fontSize: "10px" }}
+              >
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </span>
+            )}
+          </Link>
+          <Link to="/profile/edit">
+            <img
+              src={authUser?.profilePic || `https://api.dicebear.com/9.x/bottts/svg?seed=default`}
+              alt="Avatar"
+              className="w-8 h-8 rounded-xl object-cover"
+              style={{ border: "1px solid rgba(124,58,237,0.3)" }}
+            />
+          </Link>
+        </div>
+      </header>
+
+      {/* Mobile bottom nav */}
+      <nav
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around px-2 py-3"
+        style={{
+          background: "rgba(11,13,23,0.95)",
+          backdropFilter: "blur(20px)",
+          borderTop: "1px solid rgba(255,255,255,0.06)",
+        }}
+      >
+        {MOBILE_NAV.map(({ to, icon: Icon }) => {
+          const isActive = location.pathname === to || (to !== "/" && location.pathname.startsWith(to));
+          return (
+            <Link
+              key={to}
+              to={to}
+              className="flex flex-col items-center p-2 rounded-xl transition-all duration-200 relative"
+              style={{ color: isActive ? "#a78bfa" : "rgba(240,244,255,0.4)" }}
+            >
+              <Icon size={22} />
+              {isActive && (
+                <span
+                  className="absolute bottom-0 w-1 h-1 rounded-full"
+                  style={{ background: "#7c3aed" }}
+                />
+              )}
+            </Link>
+          );
+        })}
+      </nav>
     </>
   );
 };
+
 export default Navbar;

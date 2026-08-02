@@ -4,9 +4,35 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+
+    <!-- SEO -->
+    <title>LingoLive — Language Exchange Platform</title>
+    <meta name="description" content="Practice languages with native speakers through live video, audio, and voice rooms. Meet language partners, make friends, and level up your skills on LingoLive." />
+    <meta name="keywords" content="language exchange, language learning, speak practice, video chat, voice rooms, language partner" />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="LingoLive — Language Exchange Platform" />
+    <meta property="og:description" content="Practice languages with native speakers through live video, audio, and voice rooms." />
+    <meta property="og:type" content="website" />
+
+    <!-- Google Fonts preconnect for performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
+    <script>
+      if (typeof window.global === "undefined") {
+        window.global = window;
+      }
+      if (typeof window.process === "undefined") {
+        window.process = { env: {} };
+      }
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
