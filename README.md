@@ -14,11 +14,8 @@ Practice languages through **real-time video calls, voice chat, live messaging, 
 ![Redis](https://img.shields.io/badge/Redis-Matchmaking-red?logo=redis)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
-🌐 **Live Demo:** <LIVE_URL>
+🌐 **Live Demo:** <https://lingolive-beryl.vercel.app/>
 
-📖 **Backend API:** <BACKEND_URL>
-
-</div>
 
 ---
 
@@ -238,59 +235,6 @@ VITE_GOOGLE_CLIENT_ID=
 
 ---
 
-
-
-## Authentication
-
-```
-POST /api/auth/signup
-
-POST /api/auth/login
-
-GET /api/auth/me
-
-POST /api/auth/logout
-
-GET /api/auth/google
-```
-
----
-
-## Users
-
-```
-GET /api/users
-
-PUT /api/users/profile
-
-GET /api/users/friends
-```
-
----
-
-## Rooms
-
-```
-POST /api/rooms
-
-GET /api/rooms
-
-POST /api/rooms/join
-
-PATCH /api/rooms/approve
-```
-
----
-
-## Messages
-
-```
-GET /api/messages
-
-POST /api/messages
-```
-
----
 
 # 🚀 Deployment
 
