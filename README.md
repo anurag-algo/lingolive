@@ -17,6 +17,8 @@ Practice languages through **real-time video calls, voice chat, live messaging, 
 🌐 **Live Demo:** <https://lingolive-beryl.vercel.app/>
 
 
+</div>
+
 ---
 
 # 📑 Table of Contents
@@ -236,7 +238,9 @@ VITE_GOOGLE_CLIENT_ID=
 ---
 
 
-# 🚀 Deployment
+
+---
+
 
 Frontend
 
