@@ -1,6 +1,6 @@
 import Room from "../../models/Room.js";
 import RoomRequest from "../../models/RoomRequest.js";
-import AppError from "../../shared/utils/AppError.js";
+import AppError from "../../utils/AppError.js";
 
 // Track 10-minute destruction timers for empty rooms: roomId -> Timeout
 const emptyRoomCleanupTimers = new Map();

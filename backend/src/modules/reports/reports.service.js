@@ -1,6 +1,6 @@
 import Report from "../../models/Report.js";
-import AppError from "../../shared/utils/AppError.js";
-import logger from "../../shared/utils/logger.js";
+import AppError from "../../utils/AppError.js";
+import logger from "../../utils/logger.js";
 
 export async function createReport(reporterId, reportData) {
   const { reportedUserId, reason, description, sessionId } = reportData;

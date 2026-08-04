@@ -1,6 +1,6 @@
 import express from "express";
-import { protectRoute } from "../../shared/middleware/auth.middleware.js";
-import { sendSuccess } from "../../shared/utils/response.js";
+import { protectRoute } from "../../middleware/auth.middleware.js";
+import { sendSuccess } from "../../utils/response.js";
 import {
   getNotifications,
   getUnreadCount,

@@ -1,6 +1,6 @@
 import express from "express";
-import { protectRoute } from "../../shared/middleware/auth.middleware.js";
-import { apiLimiter } from "../../shared/middleware/rateLimit.middleware.js";
+import { protectRoute } from "../../middleware/auth.middleware.js";
+import { apiLimiter } from "../../middleware/rateLimit.middleware.js";
 import {
   getMessages,
   postMessage,

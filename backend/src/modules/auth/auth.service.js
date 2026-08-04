@@ -1,8 +1,8 @@
 import jwt from "jsonwebtoken";
 import { randomUUID } from "node:crypto";
 import User from "../../models/User.js";
-import AppError from "../../shared/utils/AppError.js";
-import logger from "../../shared/utils/logger.js";
+import AppError from "../../utils/AppError.js";
+import logger from "../../utils/logger.js";
 
 const GOOGLE_AUTH_BASE_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";

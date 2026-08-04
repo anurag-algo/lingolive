@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { safeRedis } from "../../shared/lib/redis.js";
-import logger from "../../shared/utils/logger.js";
+import { safeRedis } from "../../config/redis.js";
+import logger from "../../utils/logger.js";
 import User from "../../models/User.js";
 
 const QUEUE_PREFIX = "matchmaking:queue:";
@@ -90,7 +90,7 @@ async function findMatchCandidate(entry, queueKey, mode) {
     for (const raw of rawItems) {
       try {
         candidates.push(JSON.parse(raw));
-      } catch {}
+      } catch { }
     }
   } else {
     // Check in-memory queue fallback
@@ -161,7 +161,7 @@ export async function removeFromQueue(userId) {
             await redis.lrem(queueKey, 0, item);
           }
         }
-      } catch {}
+      } catch { }
     }
   });
 }

@@ -16,7 +16,7 @@ import {
   CheckIcon,
   ClockIcon,
 } from "lucide-react";
-import { LANGUAGES } from "../contants/index.js";
+import { LANGUAGES } from "../constants/index.js";
 import toast from "react-hot-toast";
 
 const FLAG_MAP = {

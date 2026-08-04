@@ -12,7 +12,7 @@ import {
   GlobeIcon,
   CheckCircleIcon,
 } from "lucide-react";
-import { LANGUAGES } from "../contants/index.js";
+import { LANGUAGES } from "../constants/index.js";
 
 const CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 

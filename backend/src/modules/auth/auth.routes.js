@@ -8,8 +8,8 @@ import {
   googleCallback,
   getMe,
 } from "./auth.controller.js";
-import { protectRoute } from "../../shared/middleware/auth.middleware.js";
-import { authLimiter } from "../../shared/middleware/rateLimit.middleware.js";
+import { protectRoute } from "../../middleware/auth.middleware.js";
+import { authLimiter } from "../../middleware/rateLimit.middleware.js";
 import { validate, signupSchema, loginSchema, onboardingSchema } from "./auth.validation.js";
 
 const router = express.Router();

@@ -1,5 +1,5 @@
 import User from "../../models/User.js";
-import logger from "../../shared/utils/logger.js";
+import logger from "../../utils/logger.js";
 
 /**
  * Awards XP to a user and updates their daily streak.

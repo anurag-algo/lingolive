@@ -1,4 +1,4 @@
-import logger from "../../shared/utils/logger.js";
+import logger from "../../utils/logger.js";
 import User from "../../models/User.js";
 import Room from "../../models/Room.js";
 import RoomRequest from "../../models/RoomRequest.js";

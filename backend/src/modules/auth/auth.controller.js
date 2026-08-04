@@ -7,8 +7,8 @@ import {
   getCookieOptions,
   signToken,
 } from "./auth.service.js";
-import { sendSuccess, sendCreated } from "../../shared/utils/response.js";
-import AppError from "../../shared/utils/AppError.js";
+import { sendSuccess, sendCreated } from "../../utils/response.js";
+import AppError from "../../utils/AppError.js";
 
 export async function signup(req, res, next) {
   try {
@@ -33,7 +33,12 @@ export async function login(req, res, next) {
 }
 
 export function logout(req, res) {
-  res.clearCookie("jwt", getCookieOptions());
+  res.clearCookie("jwt", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    path: "/",
+  });
   sendSuccess(res, { message: "Logged out successfully" });
 }
 

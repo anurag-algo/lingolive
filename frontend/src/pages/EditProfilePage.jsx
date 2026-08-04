@@ -4,7 +4,7 @@ import { useNavigate } from "react-router";
 import toast from "react-hot-toast";
 import useAuthUser from "../hooks/useAuthUser";
 import { updateUserProfile, logout } from "../lib/api";
-import { LANGUAGES } from "../contants/index.js";
+import { LANGUAGES } from "../constants/index.js";
 import {
   MapPinIcon,
   ShuffleIcon,

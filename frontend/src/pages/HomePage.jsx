@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { useSocket } from "../contexts/SocketContext";
 import useAuthUser from "../hooks/useAuthUser";
-import { LANGUAGES } from "../contants/index.js";
+import { LANGUAGES } from "../constants/index.js";
 import toast from "react-hot-toast";
 
 const FLAG_MAP = {

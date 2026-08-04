@@ -1,6 +1,6 @@
 import express from "express";
-import { protectRoute } from "../../shared/middleware/auth.middleware.js";
-import { apiLimiter, friendRequestLimiter } from "../../shared/middleware/rateLimit.middleware.js";
+import { protectRoute } from "../../middleware/auth.middleware.js";
+import { apiLimiter, friendRequestLimiter } from "../../middleware/rateLimit.middleware.js";
 import { validate } from "../auth/auth.validation.js";
 import { updateProfileSchema } from "./users.validation.js";
 import {

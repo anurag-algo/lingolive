@@ -1,4 +1,4 @@
-import logger from "../../shared/utils/logger.js";
+import logger from "../../utils/logger.js";
 import User from "../../models/User.js";
 
 // Track active call sessions in memory: sessionId -> Array of { userId, socketId, user }

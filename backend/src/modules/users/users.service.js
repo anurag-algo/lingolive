@@ -1,5 +1,5 @@
 import User from "../../models/User.js";
-import AppError from "../../shared/utils/AppError.js";
+import AppError from "../../utils/AppError.js";
 
 /**
  * Searches and discovers users matching criteria, excluding friends,

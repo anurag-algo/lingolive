@@ -6,8 +6,8 @@ import {
   getConversationList,
   buildConversationId,
 } from "./messages.service.js";
-import { sendSuccess, sendCreated } from "../../shared/utils/response.js";
-import { emitToUser } from "../../shared/lib/socket.js";
+import { sendSuccess, sendCreated } from "../../utils/response.js";
+import { emitToUser } from "../../config/socket.js";
 
 export async function getMessages(req, res, next) {
   try {

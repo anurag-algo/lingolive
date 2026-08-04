@@ -1,5 +1,5 @@
 import { joinQueue, removeFromQueue } from "./matchmaking.service.js";
-import logger from "../../shared/utils/logger.js";
+import logger from "../../utils/logger.js";
 
 /**
  * Register Socket.IO event handlers for Quick Match.

@@ -164,7 +164,7 @@ The platform combines **WebRTC**, **Socket.IO**, **Redis**, and **MongoDB** to p
 ## Clone Repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/anurag-algo/lingolive
 
 cd LingoLive
 ```
@@ -277,21 +277,6 @@ Media Storage
 
 ---
 
-# 🤝 Contributing
-
-Contributions are welcome!
-
-1. Fork the repository.
-
-2. Create your feature branch.
-
-3. Commit your changes.
-
-4. Push to the branch.
-
-5. Open a Pull Request.
-
----
 
 # 📄 License
 

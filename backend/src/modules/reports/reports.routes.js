@@ -1,7 +1,7 @@
 import express from "express";
-import { protectRoute } from "../../shared/middleware/auth.middleware.js";
-import { apiLimiter } from "../../shared/middleware/rateLimit.middleware.js";
-import { sendCreated, sendSuccess } from "../../shared/utils/response.js";
+import { protectRoute } from "../../middleware/auth.middleware.js";
+import { apiLimiter } from "../../middleware/rateLimit.middleware.js";
+import { sendCreated, sendSuccess } from "../../utils/response.js";
 import { createReport, getMyReports } from "./reports.service.js";
 
 const router = express.Router();

@@ -1,6 +1,6 @@
 import Redis from "ioredis";
-import User from "../../models/User.js";
-import { getRedisClient, safeRedis } from "../lib/redis.js";
+import User from "../models/User.js";
+import { getRedisClient, safeRedis } from "../config/redis.js";
 import logger from "../utils/logger.js";
 
 const ONLINE_USERS_KEY = "online_users";

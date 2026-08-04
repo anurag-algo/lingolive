@@ -1,7 +1,7 @@
 import * as friendsService from "../friends/friends.service.js";
 import * as usersService from "./users.service.js";
 import { getLeaderboard } from "./gamification.service.js";
-import { sendSuccess, sendCreated } from "../../shared/utils/response.js";
+import { sendSuccess, sendCreated } from "../../utils/response.js";
 
 // ─── Users ───────────────────────────────────────────────────────────────────
 

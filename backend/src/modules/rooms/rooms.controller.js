@@ -1,4 +1,4 @@
-import { sendSuccess, sendCreated } from "../../shared/utils/response.js";
+import { sendSuccess, sendCreated } from "../../utils/response.js";
 import {
   createRoom,
   getActiveRooms,

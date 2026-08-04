@@ -1,6 +1,6 @@
 import { PaletteIcon } from "lucide-react";
 import { useThemeStore } from "../store/useThemeStore";
-import { THEMES } from "../contants/index.js";
+import { THEMES } from "../constants/index.js";
 
 const ThemeSelector = () => {
   const { theme, setTheme } = useThemeStore();

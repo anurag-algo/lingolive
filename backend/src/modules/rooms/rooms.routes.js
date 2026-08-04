@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { protectRoute } from "../../shared/middleware/auth.middleware.js";
+import { protectRoute } from "../../middleware/auth.middleware.js";
 import {
   postCreateRoom,
   getRooms,

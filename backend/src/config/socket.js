@@ -2,9 +2,9 @@ import { Server } from "socket.io";
 import { socketAuth } from "../middleware/auth.middleware.js";
 import logger from "../utils/logger.js";
 import { setUserOnline, setUserOffline } from "../services/presence.service.js";
-import { registerMatchmakingHandlers } from "../../modules/matchmaking/matchmaking.socket.js";
-import { registerCallHandlers } from "../../modules/call/call.socket.js";
-import { registerRoomSocketHandlers } from "../../modules/rooms/rooms.socket.js";
+import { registerMatchmakingHandlers } from "../modules/matchmaking/matchmaking.socket.js";
+import { registerCallHandlers } from "../modules/call/call.socket.js";
+import { registerRoomSocketHandlers } from "../modules/rooms/rooms.socket.js";
 
 let io = null;
 

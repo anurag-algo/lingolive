@@ -9,12 +9,12 @@ import helmet from "helmet";
 import morgan from "morgan";
 
 // Shared infrastructure
-import { connectDB } from "./shared/lib/db.js";
-import { connectRedis } from "./shared/lib/redis.js";
-import { initSocket } from "./shared/lib/socket.js";
-import { globalErrorHandler } from "./shared/middleware/error.middleware.js";
-import { apiLimiter } from "./shared/middleware/rateLimit.middleware.js";
-import logger from "./shared/utils/logger.js";
+import { connectDB } from "./config/db.js";
+import { connectRedis } from "./config/redis.js";
+import { initSocket } from "./config/socket.js";
+import { globalErrorHandler } from "./middleware/error.middleware.js";
+import { apiLimiter } from "./middleware/rateLimit.middleware.js";
+import logger from "./utils/logger.js";
 
 // Feature modules
 import authRoutes from "./modules/auth/auth.routes.js";
@@ -96,7 +96,7 @@ app.use("/api/rooms", roomsRoutes);
 // Health check endpoint with infrastructure status
 app.get("/api/health", async (req, res) => {
   const mongoose = (await import("mongoose")).default;
-  const { getRedisClient } = await import("./shared/lib/redis.js");
+  const { getRedisClient } = await import("./config/redis.js");
 
   const dbState = mongoose.connection.readyState; // 1 = connected
   const dbConnected = dbState === 1;
@@ -157,7 +157,7 @@ const startServer = async () => {
     const handleShutdown = (signal) => {
       logger.info(`${signal} received, shutting down gracefully...`);
       httpServer.close(async () => {
-        const { disconnectRedis } = await import("./shared/lib/redis.js");
+        const { disconnectRedis } = await import("./config/redis.js");
         await disconnectRedis();
         logger.info("HTTP server and Redis connection closed cleanly.");
         process.exit(0);

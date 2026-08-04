@@ -1,7 +1,7 @@
 import User from "../../models/User.js";
 import FriendRequest from "../../models/FriendRequest.js";
-import AppError from "../../shared/utils/AppError.js";
-import { emitToUser } from "../../shared/lib/socket.js";
+import AppError from "../../utils/AppError.js";
+import { emitToUser } from "../../config/socket.js";
 import Notification from "../../models/Notification.js";
 
 // ─── User Queries ────────────────────────────────────────────────────────────

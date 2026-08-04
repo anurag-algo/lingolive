@@ -1,6 +1,6 @@
 import Message from "../../models/Message.js";
 import User from "../../models/User.js";
-import AppError from "../../shared/utils/AppError.js";
+import AppError from "../../utils/AppError.js";
 
 /**
  * Build a deterministic conversation ID from two user IDs.
