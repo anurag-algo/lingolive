@@ -6,27 +6,78 @@ import AppError from "../utils/AppError.js";
  * HTTP route protection middleware.
  * Reads JWT from httpOnly cookie and attaches user to req.
  */
+
 export const protectRoute = async (req, res, next) => {
   try {
+    console.log("========== AUTH DEBUG ==========");
+    console.log("Cookie Header:", req.headers.cookie);
+    console.log("Parsed Cookies:", req.cookies);
+
     const token = req.cookies.jwt;
 
+    console.log("JWT Token:", token);
+    console.log("JWT_SECRET exists:", !!process.env.JWT_SECRET_KEY);
+
     if (!token) {
+      console.log("❌ No token");
       return next(new AppError("Unauthorized — please log in to continue.", 401));
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
+    let decoded;
+
+    try {
+      decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
+      console.log("✅ Decoded:", decoded);
+    } catch (err) {
+      console.log("❌ JWT VERIFY FAILED");
+      console.log(err.name);
+      console.log(err.message);
+      return next(err);
+    }
+
     const user = await User.findById(decoded.userId).select("-password");
 
+    console.log("User:", user?._id);
+
     if (!user) {
-      return next(new AppError("The user belonging to this token no longer exists.", 401));
+      console.log("❌ User not found");
+      return next(
+        new AppError("The user belonging to this token no longer exists.", 401)
+      );
     }
+
+    console.log("✅ Authentication successful");
 
     req.user = user;
     next();
-  } catch (error) {
-    next(error); // JWT errors handled by globalErrorHandler
+  } catch (err) {
+    console.log("Unexpected auth error:", err);
+    next(err);
   }
 };
+
+
+// export const protectRoute = async (req, res, next) => {
+//   try {
+//     const token = req.cookies.jwt;
+
+//     if (!token) {
+//       return next(new AppError("Unauthorized — please log in to continue.", 401));
+//     }
+
+//     const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
+//     const user = await User.findById(decoded.userId).select("-password");
+
+//     if (!user) {
+//       return next(new AppError("The user belonging to this token no longer exists.", 401));
+//     }
+
+//     req.user = user;
+//     next();
+//   } catch (error) {
+//     next(error); // JWT errors handled by globalErrorHandler
+//   }
+// };
 
 /**
  * Socket.IO authentication middleware.
